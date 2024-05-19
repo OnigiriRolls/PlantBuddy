@@ -1,5 +1,6 @@
 package com.szi.plantbuddy.mlmodel;
 
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.util.Log;
 
@@ -10,6 +11,7 @@ import com.szi.plantbuddy.util.ImageUtils;
 import org.tensorflow.lite.gpu.CompatibilityList;
 import org.tensorflow.lite.support.image.TensorImage;
 import org.tensorflow.lite.support.model.Model;
+import org.tensorflow.lite.support.tensorbuffer.TensorBuffer;
 
 import java.io.IOException;
 import java.time.Duration;
@@ -21,9 +23,15 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-public class FlowerModel {
-    private final AtomicReference<com.szi.plantbuddy.ml.ModelEffnet2Apr> flowerModelRef = new AtomicReference<>();
+public abstract class BaseModel<T> implements IModelRunner {
+    private final static int MAX_RESULTS = 5;
+    private final AtomicReference<T> modelRef = new AtomicReference<>();
 
+    protected abstract T createModelInstance(Context context, Model.Options options) throws IOException;
+
+    protected abstract TensorBuffer runInference(T model, TensorImage image);
+
+    @Override
     public List<FlowerResult> runModel(MainActivity mainActivity, Bitmap imageBitmap, List<FlowerLabel> labels) throws ModelException {
         initModel(mainActivity);
         return analyze(imageBitmap, labels);
@@ -46,11 +54,11 @@ public class FlowerModel {
                 }
             };
 
-            flowerModelRef.updateAndGet(model -> {
+            modelRef.updateAndGet(model -> {
                 try {
-                    return model == null ? com.szi.plantbuddy.ml.ModelEffnet2Apr.newInstance(mainActivity.getApplicationContext(), optionsSupplier.get()) : model;
+                    return model == null ? createModelInstance(mainActivity.getApplicationContext(), optionsSupplier.get()) : model;
                 } catch (IOException e) {
-                    Log.d("debug", "update and get model ref error ");
+                    Log.d("debug", "update and get model ref error ", e);
                 }
                 return null;
             });
@@ -61,31 +69,30 @@ public class FlowerModel {
         TensorImage image = TensorImage.fromBitmap(imageBitmap);
         image = ImageUtils.processTensorImage(image);
 
-        com.szi.plantbuddy.ml.ModelEffnet2Apr flowerModel = flowerModelRef.get();
+        T model = modelRef.get();
 
-        if (flowerModel == null) {
+        if (model == null) {
             throw new ModelException("Model was not initialised successfully!");
         }
 
         Log.d("debug", "START inference");
         Instant start = Instant.now();
-        com.szi.plantbuddy.ml.ModelEffnet2Apr.Outputs outputs = flowerModel.process(image.getTensorBuffer());
+        TensorBuffer output = runInference(model, image);
         Instant finish = Instant.now();
         long timeElapsed = Duration.between(start, finish).toMillis();
-        Log.d("debug", "Time elapsed" + timeElapsed);
+        Log.d("debug", "Time elapsed: " + timeElapsed);
         Log.d("debug", "FINISH inference");
 
-        float[] outputFeature = outputs.getOutputFeature0AsTensorBuffer().getFloatArray();
-
-        return getFinalResults(outputFeature, labels);
+        return processOutput(output, labels);
     }
 
-    private List<FlowerResult> getFinalResults(float[] outputFeature, List<FlowerLabel> labels) {
+    private List<FlowerResult> processOutput(TensorBuffer output, List<FlowerLabel> labels) {
+        float[] outputFeature = output.getFloatArray();
         List<FlowerResult> results = new ArrayList<>();
         for (int i = 0; i < outputFeature.length; i++) {
             results.add(new FlowerResult(labels.get(i).toString(), outputFeature[i] * 100));
         }
-
-        return results.stream().sorted(Comparator.comparingDouble(FlowerResult::getProbability).reversed()).collect(Collectors.toList());
+        return results.stream().sorted(Comparator.comparingDouble(FlowerResult::getProbability).reversed()).limit(MAX_RESULTS).collect(Collectors.toList());
     }
 }
+
