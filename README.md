@@ -14,14 +14,17 @@ The app uses four TensorFlow Lite models to analyze a camera photo and combine t
 
 ## Screenshots
 
-### Main page
-![Main page](screenshots/main_page.jpg)
+### Main Screen
+
+<img src="screenshots/main_page.jpg" width="180" height="389,83" alt="Main Screen">
 
 ### Loading Screen
-![Loading Screen](screenshots/loading.jpg)
 
-### Result page
-![Result page](screenshots/result.jpg)
+<img src="screenshots/loading.jpg" width="180" height="389,83" alt="Loading Screen">
+
+### Result Screen
+
+<img src="screenshots/result.jpg" width="180" height="389,83" alt="Result Screen">
 
 ## Machine Learning
 
