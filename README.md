@@ -12,6 +12,17 @@ The app uses four TensorFlow Lite models to analyze a camera photo and combine t
 - **Offline functionality:** No backend or internet connection is required for flower identification.
 - **User interface:** Includes a guided scanning screen, loading animation, and results screen.
 
+## Screenshots
+
+### Main page
+![Main page](screenshots/main_page.jpg)
+
+### Loading Screen
+![Loading Screen](screenshots/loading.jpg)
+
+### Result page
+![Result page](screenshots/result.jpg)
+
 ## Machine Learning
 
 - **Models:** Four TensorFlow Lite classifiers are bundled:
