@@ -1,22 +1,52 @@
-# PlantBuddy & PlantBuddyLite
+# PlantBuddy
 
-## **PlantBuddy** ##
-1. Se clonează repository-ul cu comanda: 
-`git clone https://github.com/OnigiriRolls/PlantBuddy.git`
+PlantBuddy is an Android application that identifies flowers from photos using on-device machine learning.
 
-2. Se deschide proiectul în Android Studio, după care se conectează telefonul la laptop printr-un cablu USB. Opțiunile de dezvoltator trebuie să fie activate, împreună cu opțiunea „Remedierea erorilor prin USB”.
+The app uses four TensorFlow Lite models to analyze a camera photo and combine their predictions, providing the best match or alternative suggestions.
 
-3. Alternativ, se poate folosi emulatorul din Android Studio. Din tab-ul Device Manager, se creează un device nou, ce trebuie să aibă API Level 28 sau mai mare.
+## Features
 
-4. În bara de sus, din Android Studio, se selectează fie telefonul conectat, fie emulatorul și se pornește aplicația prin butonul „Run app” (Shift F10).  
+- **Flower identification:** Capture a flower photo using the device camera.
+- **On-device inference:** Run four TensorFlow Lite models directly on the device.
+- **Combined predictions:** Aggregate model results to provide the best match or alternative suggestions.
+- **Offline functionality:** No backend or internet connection is required for flower identification.
+- **User interface:** Includes a guided scanning screen, loading animation, and results screen.
 
-## **PlantBuddyLite** ##
-1. Se clonează repository-ul cu comanda anterioară într-un folder nou. 
+## Machine Learning
 
-2. Se deschide proiectul în Android Studio, după care, din tabul Git se face checkout la branch-ul remote version/lite.
+- **Models:** Four TensorFlow Lite classifiers are bundled:
+  - MobileNet
+  - EfficientNet
+  - ResNet
+  - ConvNet (own model)
+- **Labels:** `oxford_labels.json` maps 102 flower names to the model output indices.
+- **Preprocessing and runtime:** Images are resized to 224 x 224 and normalized using model-specific mean and standard deviation values.
+- **Prediction combination:** Each model returns its top five labels. `ModelManager` sums scores for each label across models and counts high-confidence votes (at least 90%). If the leading label has at least two high-confidence votes, it is shown alone; otherwise the top candidates are displayed as alternatives.
 
-3. Dacă proiectul nu sesizează automat schimbările în fișierul Gradle și nu apare opțiunea de sync, în menu, la File, trebuie apăsată opțiunea „Sync Project with Gradle Files”.
+## Technologies
 
-4. Se conectează telefonul la laptop printr-un cablu USB. Opțiunile de dezvoltator trebuie să fie activate, împreună cu opțiunea „Remedierea erorilor prin USB”.
+- **Language:** Java
+- **Platform:** Android
+- **Machine learning:** TensorFlow Lite
+- **UI:** XML, AndroidX, Material Components
+- **Build:** Gradle
 
-5. Se urmăresc pașii 3. și 4. de la secțiunea PlantBuddy.
+## Project Structure
+
+The main components include:
+
+- **MainActivity:** Handles camera capture and the flower identification flow.
+- **ModelManager:** Runs the models and combines their predictions.
+- **MlResultActivity:** Displays the identification results.
+
+## Getting Started
+
+1. Clone the repository.
+2. Open the project in Android Studio.
+3. Let Gradle sync the project.
+4. Run the app on an Android device or emulator (Android 9 or newer).
+5. Grant camera permission and take a photo of a flower.
+
+## Project Status
+
+PlantBuddy is an academic project created in 2024 and is no longer actively maintained.
