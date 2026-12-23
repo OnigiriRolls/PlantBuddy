@@ -47,6 +47,13 @@ The main components include:
 4. Run the app on an Android device or emulator (Android 9 or newer).
 5. Grant camera permission and take a photo of a flower.
 
+## Development Branches
+
+The repository also preserves two experimental versions:
+
+- **`feature/plants_collection`** – An early prototype of a Plants Collection screen, displaying a paginated list of plants with names and thumbnails.
+- **`version/lite`** – A lightweight standalone version of the app that uses only the MobileNet TensorFlow Lite model instead of four, while retaining the camera capture and flower identification functionality.
+
 ## Project Status
 
 PlantBuddy is an academic project created in 2024 and is no longer actively maintained.
