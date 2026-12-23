@@ -51,8 +51,8 @@ The main components include:
 
 The repository also preserves two experimental versions:
 
-- **`feature/plants_collection`** – An early prototype of a Plants Collection screen, displaying a paginated list of plants with names and thumbnails.
-- **`version/lite`** – A lightweight standalone version of the app that uses only the MobileNet TensorFlow Lite model instead of four, while retaining the camera capture and flower identification functionality.
+- **`feature/plants_collection`:** An early prototype of a Plants Collection screen, displaying a paginated list of plants with names and thumbnails.
+- **`version/lite`:** A lightweight standalone version of the app that uses only the MobileNet TensorFlow Lite model instead of four, while retaining the camera capture and flower identification functionality.
 
 ## Project Status
 
